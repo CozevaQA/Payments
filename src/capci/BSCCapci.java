@@ -63,6 +63,8 @@ public class BSCCapci extends PaymentHelper {
 		takeScreenshot(customer);
 
 		List<String[]> patients = lobPatientsfromCSV.get(practice.trim());
+		
+		String parentTab = driver.getWindowHandle();
 
 		for (String[] patient : patients) {
 
@@ -75,6 +77,10 @@ public class BSCCapci extends PaymentHelper {
 			globalSearch(patient[2]);
 			switchToNewTab();
 
+			WebElement cozevaId = wait.until(
+					ExpectedConditions.visibilityOfElementLocated(By.xpath(properties.getProperty("cozevaId"))));
+			String cozevaIdStr = cozevaId.getText().trim();
+			System.out.println(cozevaIdStr);
 			WebElement dobElement = wait.until(
 					ExpectedConditions.visibilityOfElementLocated(By.xpath(properties.getProperty("patient_dob"))));
 			String dobStr = dobElement.getText().trim();
@@ -128,9 +134,7 @@ public class BSCCapci extends PaymentHelper {
 			patientDataMap.put(patient[2], patientData);
 
 			driver.close();
-
-			switchToNewTab();
-
+			driver.switchTo().window(parentTab);
 		}
 
 		comapareIncentive(practice);

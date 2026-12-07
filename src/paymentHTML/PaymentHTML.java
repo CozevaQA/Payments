@@ -53,7 +53,7 @@ public class PaymentHTML extends PaymentHelper {
 
 		try {
 
-			//wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(properties.getProperty("sidebar")))).click();
+			wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(properties.getProperty("sidebar")))).click();
 			wait.until(
 					ExpectedConditions.visibilityOfElementLocated(By.xpath(properties.getProperty("reportInSidebar"))))
 					.click();
@@ -118,6 +118,7 @@ public class PaymentHTML extends PaymentHelper {
 				);
 			
 			System.out.println("No. of reports: " +paymentReport.size());
+			takeScreenshot(customer);
 
 			for (int k = 0; k < paymentReport.size(); k++) {
 

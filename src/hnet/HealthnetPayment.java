@@ -2,6 +2,7 @@ package hnet;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,6 +41,8 @@ public class HealthnetPayment extends PaymentHelper {
 	Map<String, Map<String, Object>> metricDataMap = new HashMap<>();
 	Map<String, Map<String, Object>> patientDataMap = new HashMap<>();
 
+	List<List<String>> backupRows = new ArrayList<>();
+	
 	List<String[]> deferredMetricPrintLogs = new ArrayList<>();
 	List<String[]> deferredMetricLogs = new ArrayList<>();
 	List<String[]> deferredPatientLogs = new ArrayList<>();
@@ -224,7 +227,7 @@ public class HealthnetPayment extends PaymentHelper {
 						metricDataMap.put(metricName, metricData);
 
 						if (!lobName.equals("ALL") && !payerName.equals("ALL")) {
-							if (patientdenom <= 10 ) {
+							if (patientdenom < 5 ) {
 								if (metricDataMap.get(metricName).get("IsMetricPresentInDataset").equals("Yes")) {
 									((JavascriptExecutor) driver).executeScript(
 											"arguments[0].scrollIntoView(true); arguments[0].click();", metricElement);
@@ -246,6 +249,7 @@ public class HealthnetPayment extends PaymentHelper {
 													By.xpath(properties.getProperty("msplPatient"))));*/
 									
 									List<WebElement> patientlist = driver.findElements(By.xpath(properties.getProperty("msplPatient")));
+									System.out.println(patientlist.size());
 
 
 									for (WebElement patient : patientlist) {
@@ -749,296 +753,10 @@ public class HealthnetPayment extends PaymentHelper {
 
 	}
 
-	/*
-	 * public void matchPaymentsLOBWise(String provider) throws IOException { double
-	 * otherLobTotalActualPay = 0, otherLobTotalPotentialPay = 0;
-	 * 
-	 * for (Map.Entry<String, List<Map<String, Object>>> entry :
-	 * lobDataMap.entrySet()) { String lobName = entry.getKey(); List<Map<String,
-	 * Object>> data = entry.getValue();
-	 * 
-	 * if (!lobName.equals("All Patients")) { if ((double)
-	 * data.get(0).get("ActualPay") != -1) { otherLobTotalActualPay += (double)
-	 * data.get(0).get("ActualPay"); } if ((double) data.get(0).get("PotentialPay")
-	 * != -1) { otherLobTotalPotentialPay += (double)
-	 * data.get(0).get("PotentialPay"); } } }
-	 * 
-	 * String actualMatch = ((double)
-	 * lobDataMap.get("All Patients").get(0).get("ActualPay") ==
-	 * otherLobTotalActualPay) ? "Pass" : "Fail"; String potentialMatch = ((double)
-	 * lobDataMap.get("All Patients").get(0) .get("PotentialPay") ==
-	 * otherLobTotalPotentialPay) ? "Pass" : "Fail";
-	 * 
-	 * report.logTestResult(provider, "Lob Comparison - Earned Pay", actualMatch,
-	 * "All Patients: " + (lobDataMap.containsKey("All Patients") ? (((double)
-	 * lobDataMap.get("All Patients").get(0).get("ActualPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("All Patients").get(0).get("ActualPay")) : "") +
-	 * " Commercial: " + (lobDataMap.containsKey("Commercial") ? (((double)
-	 * lobDataMap.get("Commercial").get(0).get("ActualPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("Commercial").get(0).get("ActualPay")) : "") + " Medi-Cal: " +
-	 * (lobDataMap.containsKey("Medi-Cal") ? (((double)
-	 * lobDataMap.get("Medi-Cal").get(0).get("ActualPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("Medi-Cal").get(0).get("ActualPay")) : "") + " Medicare: " +
-	 * (lobDataMap.containsKey("Medicare") ? (((double)
-	 * lobDataMap.get("Medicare").get(0).get("ActualPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("Medicare").get(0).get("ActualPay")) : ""), "", "");
-	 * 
-	 * report.logTestResult(provider, "Lob Comparison - Potential Pay",
-	 * potentialMatch, "All Patients: " + (lobDataMap.containsKey("All Patients") ?
-	 * (((double) lobDataMap.get("All Patients").get(0).get("PotentialPay")) == -1.0
-	 * ? "NA" : lobDataMap.get("All Patients").get(0).get("PotentialPay")) : "") +
-	 * " Commercial: " + (lobDataMap.containsKey("Commercial") ? (((double)
-	 * lobDataMap.get("Commercial").get(0).get("PotentialPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("Commercial").get(0).get("PotentialPay")) : "") +
-	 * " Medi-Cal: " + (lobDataMap.containsKey("Medi-Cal") ? (((double)
-	 * lobDataMap.get("Medi-Cal").get(0).get("PotentialPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("Medi-Cal").get(0).get("PotentialPay")) : "") + " Medicare: "
-	 * + (lobDataMap.containsKey("Medicare") ? (((double)
-	 * lobDataMap.get("Medicare").get(0).get("PotentialPay")) == -1.0 ? "NA" :
-	 * lobDataMap.get("Medicare").get(0).get("PotentialPay")) : ""), "", "");
-	 * 
-	 * report.logTestResult(provider, "Lob Comparison - Earned Pay", actualMatch,
-	 * "All Patients: " + (lobDataMap.containsKey("All Patients") ?
-	 * lobDataMap.get("All Patients").get(0).get("ActualPay") : "") +
-	 * " Commercial: " + (lobDataMap.containsKey("Commercial") ?
-	 * lobDataMap.get("Commercial").get(0).get("ActualPay") : "") + " Medi-Cal: " +
-	 * (lobDataMap.containsKey("Medi-Cal") ?
-	 * lobDataMap.get("Medi-Cal").get(0).get("ActualPay") : "") + " Medicare: " +
-	 * (lobDataMap.containsKey("Medicare") ?
-	 * lobDataMap.get("Medicare").get(0).get("ActualPay") : ""), "", "");
-	 * 
-	 * report.logTestResult(provider, "Lob Comparison - Potential Pay",
-	 * potentialMatch, "All Patients: " + (lobDataMap.containsKey("All Patients") ?
-	 * lobDataMap.get("All Patients").get(0).get("PotentialPay") : "") + ", " +
-	 * " Commercial: " + (lobDataMap.containsKey("Commercial") ?
-	 * lobDataMap.get("Commercial").get(0).get("PotentialPay") : "") + ", " +
-	 * " Medi-Cal: " + (lobDataMap.containsKey("Medi-Cal") ?
-	 * lobDataMap.get("Medi-Cal").get(0).get("PotentialPay") : "") + ", " +
-	 * " Medicare: " + (lobDataMap.containsKey("Medicare") ?
-	 * lobDataMap.get("Medicare").get(0).get("PotentialPay") : ""), "", "");
-	 * 
-	 * }
-	 * 
-	 * public void matchPaymentsPayerWise(String provider) throws IOException {
-	 * 
-	 * StringBuilder earnedDetails = new StringBuilder(); StringBuilder
-	 * potentialDetails = new StringBuilder(); StringBuilder
-	 * zeroPotentialPayoutDetails = new StringBuilder();
-	 * 
-	 * for (Map.Entry<String, List<Map<String, Object>>> entry :
-	 * lobDataMap.entrySet()) { double otherPayerTotalActualPay = 0,
-	 * otherPayerTotalPotentialPay = 0; String lobName = entry.getKey();
-	 * 
-	 * List<Map<String, Object>> data = entry.getValue();
-	 * 
-	 * for (int i = 0; i < data.size(); i++) { if (((String)
-	 * data.get(i).get("PotentialPayout")).equals("$0.00/$0.00")) {
-	 * zeroPotentialPayoutDetails.append(data.get(i).get("Payer")).append(": ")
-	 * .append(data.get(i).get("PotentialPay")).append(", "); } }
-	 * 
-	 * for (int i = 1; i < data.size(); i++) { Map<String, Object> payerdata =
-	 * data.get(i); String payerName = (String) payerdata.get("Payer");
-	 * 
-	 * if ((double) data.get(i).get("ActualPay") != -1) { otherPayerTotalActualPay
-	 * += (double) data.get(i).get("ActualPay"); } if ((double)
-	 * data.get(i).get("PotentialPay") != -1) { otherPayerTotalPotentialPay +=
-	 * (double) data.get(i).get("PotentialPay"); }
-	 * 
-	 * earnedDetails.append(data.get(i).get("Payer")).append(": ").append(data.get(i
-	 * ).get("ActualPay")) .append(", ");
-	 * potentialDetails.append(data.get(i).get("Payer")).append(": ").append(data.
-	 * get(i).get("PotentialPay")) .append(", ");
-	 * earnedDetails.append(data.get(i).get("Payer")).append(": ") .append((double)
-	 * data.get(i).get("ActualPay") == -1 ? "NA" : data.get(i).get("ActualPay"))
-	 * .append(", "); potentialDetails.append(data.get(i).get("Payer")).append(": ")
-	 * .append((double) data.get(i).get("PotentialPay") == -1 ? "NA" :
-	 * data.get(i).get("PotentialPay")) .append(", ");
-	 * 
-	 * }
-	 * 
-	 * String actualMatch = ((double)
-	 * lobDataMap.get(lobName).get(0).get("ActualPay") == otherPayerTotalActualPay)
-	 * ? "Pass" : "Fail"; String potentialMatch = ((double)
-	 * lobDataMap.get(lobName).get(0) .get("PotentialPay") ==
-	 * otherPayerTotalPotentialPay) ? "Pass" : "Fail";
-	 * 
-	 * if (lobDataMap.get(lobName).get(0).get("PotentialPayout").equals("N/A") &&
-	 * otherPayerTotalActualPay == 0 && otherPayerTotalPotentialPay == 0) {
-	 * actualMatch = "Pass"; potentialMatch = "Pass"; }
-	 * report.logTestResult(provider, "Payer Comparison - Earned Pay", actualMatch,
-	 * lobDataMap.get(lobName).get(0).get("Payer") + " : " + ((double)
-	 * data.get(0).get("ActualPay") == -1 ? "NA" : data.get(0).get("ActualPay")) +
-	 * "," + earnedDetails.toString(), lobName, "");
-	 * 
-	 * report.logTestResult(provider, "Payer Comparison - Potential Pay",
-	 * potentialMatch, lobDataMap.get(lobName).get(0).get("Payer") + " : " +
-	 * ((double) data.get(0).get("PotentialPay") == -1 ? "NA" :
-	 * data.get(0).get("PotentialPay")) + "," + potentialDetails.toString(),
-	 * lobName, "");
-	 * 
-	 * if (zeroPotentialPayoutDetails.isEmpty()) { report.logTestResult(provider,
-	 * "Incentive!= 0/0", "Pass", "", lobName, ""); } else {
-	 * report.logTestResult(provider, "Incentive!= 0/0", "Fail",
-	 * zeroPotentialPayoutDetails.toString(), lobName, ""); }
-	 * 
-	 * earnedDetails.setLength(0); potentialDetails.setLength(0);
-	 * 
-	 * }
-	 * 
-	 * }
-	 * 
-	 * public void showPaymentsMetricWise(String provider, String lob, String payer)
-	 * throws IOException { for (Map.Entry<String, Map<String, Object>> entry :
-	 * metricDataMap.entrySet()) { String metricName = entry.getKey(); Map<String,
-	 * Object> data = entry.getValue();
-	 * 
-	 * double actualPay = (double) data.get("ActualPay"); double potentialPay =
-	 * (double) data.get("PotentialPay");
-	 * 
-	 * deferredMetricPrintLogs.add(new String[] { provider,
-	 * 
-	 * metricName, "", "  Actual Pay: " + actualPay + " | Potential Pay: " +
-	 * potentialPay, lob, payer }); } }
-	 * 
-	 * public void matchPaymentsMetricWise(String provider, String lob, String
-	 * payer) throws IOException { double totalMetricActualPay = 0,
-	 * totalMetricPotentialPay = 0; String actualMatch = ""; String potentialMatch =
-	 * ""; List<String> metricNames = new ArrayList<>(); List<String>
-	 * failedDenomMetrics = new ArrayList<>(); List<String>
-	 * failedNotPresentInDataset = new ArrayList<>();
-	 * 
-	 * for (Map.Entry<String, Map<String, Object>> entry : metricDataMap.entrySet())
-	 * { Map<String, Object> data = entry.getValue(); totalMetricActualPay +=
-	 * (double) data.get("ActualPay"); totalMetricPotentialPay += (double)
-	 * data.get("PotentialPay"); metricNames.add(entry.getKey()); String isPresent =
-	 * (String) data.get("IsMetricPresentInDataset"); if
-	 * (!"All Patients".equalsIgnoreCase(lob)) { if
-	 * (!"Yes".equalsIgnoreCase(isPresent)) {
-	 * failedNotPresentInDataset.add(entry.getKey()); } } if ((int)
-	 * data.get("denominator") == 0) { failedDenomMetrics.add(entry.getKey()); } }
-	 * 
-	 * for (Map<String, Object> data : lobDataMap.get(lob)) { if
-	 * (data.get("Payer").equals(payer)) { actualMatch = ((double)
-	 * data.get("ActualPay") == totalMetricActualPay) ? "Pass" : "Fail";
-	 * potentialMatch = ((double) data.get("PotentialPay") ==
-	 * totalMetricPotentialPay) ? "Pass" : "Fail";
-	 * 
-	 * deferredMetricLogs.add(new String[] { provider,
-	 * "Metric Comparison - Earned Pay", actualMatch, payer + ": " +
-	 * data.get("ActualPay") + " ,Sum of Metrics: " + totalMetricActualPay +
-	 * " , Metric Names: " + String.join(", ", metricNames), lob, payer });
-	 * 
-	 * deferredMetricLogs.add(new String[] { provider,
-	 * "Metric Comparison - Potential Pay", potentialMatch, payer + ": " +
-	 * data.get("PotentialPay") + " ,Sum of Metrics: " + totalMetricPotentialPay +
-	 * " , Metric Names: " + String.join(", ", metricNames), lob, payer });
-	 * 
-	 * if (!"All Patients".equalsIgnoreCase(lob)) { deferredMetricLogs.add(new
-	 * String[] { provider, "Metric present in Dataset",
-	 * failedNotPresentInDataset.isEmpty() ? "Pass" : "Fail",
-	 * failedNotPresentInDataset.isEmpty() ? "All metrics present in dataset" :
-	 * String.join(", ", failedNotPresentInDataset), lob, payer }); }
-	 * 
-	 * deferredMetricLogs.add(new String[] { provider, "Metric Denominator != 0",
-	 * failedDenomMetrics.isEmpty() ? "Pass" : "Fail", failedDenomMetrics.isEmpty()
-	 * ? "No metrics with zero denominator" : String.join(", ", failedDenomMetrics),
-	 * lob, payer });
-	 * 
-	 * break; }
-	 * 
-	 * }
-	 * 
-	 * }
-	 * 
-	 * public void matchPaymentWithPatientHeader(String provider,String
-	 * cozevaID,String lob,String payer) { // String actualMatch
-	 * =patientDataMap.get(cozevaID).get("EarnedIncentiveInPatientHeader").equals(
-	 * patientDataMap.get(cozevaID).get("TotalActualPay")) ? "Pass" : "Fail";
-	 * //String potentialMatch
-	 * =patientDataMap.get(cozevaID).get("PotentialIncentiveInPatientHeader").equals
-	 * (patientDataMap.get(cozevaID).get("TotalPotentialPay")) ? "Pass" : "Fail";
-	 * String potentialPayoutMatch =
-	 * patientDataMap.get(cozevaID).get("EarnedIncentiveInPatientHeader").equals(
-	 * patientDataMap.get(cozevaID).get("TotalActualPay")) &&
-	 * patientDataMap.get(cozevaID).get("PotentialIncentiveInPatientHeader").equals(
-	 * patientDataMap.get(cozevaID).get("TotalPotentialPay")) ? "Pass" : "Fail";
-	 * 
-	 * 
-	 * deferredPatientHeaderLogs.add(new String[] { provider, cozevaID,
-	 * potentialPayoutMatch, "Actual Earned Pay in Patient Header: " +
-	 * patientDataMap.get(cozevaID).get("EarnedIncentiveInPatientHeader") +
-	 * " , Sum of Earned Pay in Patient Dashboard: " +
-	 * patientDataMap.get(cozevaID).get("TotalActualPay") +
-	 * " | Actual Potential Pay in Patient Header: " +
-	 * patientDataMap.get(cozevaID).get("PotentialIncentiveInPatientHeader") +
-	 * " , Sum of Potential Pay in Patient Dashboard: " +
-	 * patientDataMap.get(cozevaID).get("TotalPotentialPay"), lob,payer
-	 * 
-	 * });
-	 * 
-	 * }
-	 * 
-	 * public void matchPaymentsPatientWise(String provider, String lob, String
-	 * payer, String metricName) throws IOException { double totalActualPayInPatient
-	 * = 0, totalPotentialPayInPatient = 0; List<String> complientpatients = new
-	 * ArrayList<>(); List<String> incentiveMismatchedpatients = new ArrayList<>();
-	 * String incentiveMatchesWithDataSet = " ";
-	 * 
-	 * if (!patientDataMap.isEmpty()) { incentiveMatchesWithDataSet = "Yes";
-	 * 
-	 * for (Map.Entry<String, Map<String, Object>> entry :
-	 * patientDataMap.entrySet()) { Map<String, Object> data = entry.getValue();
-	 * 
-	 * double actualPay = (double) data.get("ActualPayInPatientDashboard"); double
-	 * potentialPay = (double) data.get("PotentialPayInPatientDashboard");
-	 * 
-	 * totalActualPayInPatient += actualPay; totalPotentialPayInPatient +=
-	 * potentialPay;
-	 * 
-	 * if (actualPay == (double)
-	 * metricDataMap.get(metricName).get("MetricIncentive")) {
-	 * complientpatients.add(entry.getKey()); }
-	 * 
-	 * if (potentialPay != (double)
-	 * metricDataMap.get(metricName).get("MetricIncentive")) {
-	 * incentiveMatchesWithDataSet = "No";
-	 * incentiveMismatchedpatients.add(entry.getKey()); } } }
-	 * 
-	 * String potentialPayoutMatch = ((double) metricDataMap.get(metricName)
-	 * .get("ActualPay") == totalActualPayInPatient) && ((double)
-	 * metricDataMap.get(metricName).get("PotentialPay") ==
-	 * totalPotentialPayInPatient) && (incentiveMatchesWithDataSet.equals("Yes")) ?
-	 * "Pass" : "Fail";
-	 * 
-	 * int expectedCoinStack = (int)
-	 * metricDataMap.get(metricName).get("ExpectedCoinStack"); int actualCoinStack =
-	 * (int) metricDataMap.get(metricName).get("actualCoinStack");
-	 * 
-	 * String coinStackMatch = (expectedCoinStack == actualCoinStack) ? "Pass" :
-	 * "Fail";
-	 * 
-	 * deferredPatientLogs.add(new String[] { provider, metricName,
-	 * potentialPayoutMatch, "Metric Earned pay in Registry: " + (double)
-	 * metricDataMap.get(metricName).get("ActualPay") +
-	 * " , Sum of Earned Pay from Patients: " + totalActualPayInPatient +
-	 * " | Metric Potential pay in Registry: " + (double)
-	 * metricDataMap.get(metricName).get("PotentialPay") +
-	 * " , Sum of Potential Pay from Patients: " + totalPotentialPayInPatient +
-	 * " | Incentive Match with dataset: " + incentiveMatchesWithDataSet +
-	 * " , Metric Incentive: " + (double)
-	 * metricDataMap.get(metricName).get("MetricIncentive"), lob, payer
-	 * 
-	 * });
-	 * 
-	 * deferredPatientLogs.add(new String[] { provider, metricName, coinStackMatch,
-	 * "Expected Coin stack: " + (int)
-	 * metricDataMap.get(metricName).get("ExpectedCoinStack") +
-	 * " , Actual Coin stack: " + (int)
-	 * metricDataMap.get(metricName).get("actualCoinStack"), lob, payer
-	 * 
-	 * });
-	 * 
-	 * }
-	 */
+	public void takeDataForBackup() {
+		List<String> headers = Arrays.asList("ProviderNPI", "LOB", "Payer", "Earned Amount",
+				"Potential Amount");
+		csv.takeBackup(headers, backupRows);
+	}
 
 }

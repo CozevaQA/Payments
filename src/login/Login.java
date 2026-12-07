@@ -21,7 +21,12 @@ public class Login extends PaymentHelper {
 
 	public void LoginCozeva(String server) {
 		driver.get(server);
-		
+		try {
+			Thread.sleep(5000);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		if(server.equals(properties.getProperty("Prod"))) {
 			driver.findElement(By.tagName("body")).click();
 			driver.findElement(By.xpath(properties.getProperty("loginFormButton"))).click();

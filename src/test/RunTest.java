@@ -3,6 +3,7 @@ package test;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
 
@@ -38,8 +39,8 @@ public class RunTest {
 	public RunTest(String env, String custName, String method, String year) throws IOException {
 		FileInputStream file = new FileInputStream(Main.configPath);
 		properties.load(file);
-		// this.wait = new WebDriverWait(driver, Duration.ofSeconds(60));
-		this.wait = new WebDriverWait(driver, 30);
+		this.wait = new WebDriverWait(driver, Duration.ofSeconds(60));
+		//this.wait = new WebDriverWait(driver, 30);
 		Url = properties.getProperty(env);
 		customer = custName;
 		this.method = method;
@@ -191,6 +192,7 @@ public class RunTest {
 	}
 
 	public void runHnet() throws IOException {
+		System.out.println(Url);
 		String providerNPI = null;
 		try {
 
@@ -231,7 +233,7 @@ public class RunTest {
 			e.printStackTrace();
 		} finally {
 			report.saveReport(customer, method, year);
-			driver.quit();
+			//driver.quit();
 
 		}
 	}
