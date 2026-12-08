@@ -42,20 +42,8 @@ git clone https://github.com/CozevaQA/Payments.git
 
 ### 5. Run the Project
 
-Once the configuration is complete, run the project using the configured Eclipse Run Configuration.
+Once the configuration is complete, run the project using the Run button.
 
-**Note:** Ensure that the `data.properties` file path is correct and points to the actual file location on your local machine.
 
 ---
 
-## Repository URL
-
-[Payments - GitHub Repository](https://github.com/CozevaQA/Payments.git)
-
-## Important Notes
-
-- Make sure Git is installed on your system.
-- Ensure Eclipse IDE is installed and configured.
-- Verify that all required project dependencies are available.
-- Use the correct `data.properties` file location in Program Arguments.
-- The file path should point to the actual `data.properties` file, not just the `config` folder.
