@@ -6,7 +6,7 @@ Follow the steps below to clone the repository, import the project into Eclipse,
 
 ### 1. Clone the Repository
 
-Open a terminal or Git Bash and execute the following command:
+Open a terminal and execute the following command:
 
 ```bash
 git clone https://github.com/CozevaQA/Payments.git
