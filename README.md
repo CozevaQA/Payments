@@ -16,7 +16,7 @@ git clone https://github.com/CozevaQA/Payments.git
 
 1. Open **Eclipse IDE**.
 2. Navigate to **File → Import**.
-3. Select **Existing Projects into Workspace**.
+3. Select **Existing Maven Projects**.
 4. Click **Next**.
 5. Browse to the cloned `Payments` repository location.
 6. Select the project and click **Finish**.
